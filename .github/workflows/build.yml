@@ -1,0 +1,26 @@
+name: Build Scriptlet RBX Companion
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Publish Single-File EXE
+        run: dotnet publish -c Release -r win-x64 --self-contained false /p:PublishSingleFile=true -o ./out
+
+      - name: Upload EXE Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ScriptletRBX-Companion-win64
+          path: ./out/ScriptletRBX.exe
